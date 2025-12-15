@@ -4,10 +4,21 @@ import TaskCard from './TaskCard';
 export default function TaskList({ tasks, onEdit, onDelete, onStatusChange }) {
     const [filterStatus, setFilterStatus] = useState('all');
     const [sortBy, setSortBy] = useState('createdAt');
+    const [searchQuery, setSearchQuery] = useState('');
 
     const filteredTasks = tasks.filter(task => {
-        if (filterStatus === 'all') return true;
-        return task.status === filterStatus;
+        // Filter by status
+        if (filterStatus !== 'all' && task.status !== filterStatus) return false;
+
+        // Filter by search query
+        if (searchQuery.trim()) {
+            const query = searchQuery.toLowerCase();
+            const titleMatch = task.title.toLowerCase().includes(query);
+            const descMatch = task.description?.toLowerCase().includes(query);
+            return titleMatch || descMatch;
+        }
+
+        return true;
     });
 
     const sortedTasks = [...filteredTasks].sort((a, b) => {
@@ -35,13 +46,25 @@ export default function TaskList({ tasks, onEdit, onDelete, onStatusChange }) {
     return (
         <div>
             <div className="card" style={{ marginBottom: '2rem' }}>
+                <div style={{ marginBottom: '1.5rem' }}>
+                    <h2 style={{ marginBottom: '0.5rem' }}>Your Tasks</h2>
+                    <p className="text-muted text-small">
+                        {taskCounts.all} total • {taskCounts.todo} to do • {taskCounts['in-progress']} in progress • {taskCounts.done} done
+                    </p>
+                </div>
+
+                {/* Search Bar */}
+                <div style={{ marginBottom: '1rem' }}>
+                    <input
+                        type="text"
+                        placeholder="🔍 Search tasks by title or description..."
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        style={{ width: '100%' }}
+                    />
+                </div>
+
                 <div className="flex justify-between items-center" style={{ flexWrap: 'wrap', gap: '1rem' }}>
-                    <div>
-                        <h2 style={{ marginBottom: '0.5rem' }}>Your Tasks</h2>
-                        <p className="text-muted text-small">
-                            {taskCounts.all} total • {taskCounts.todo} to do • {taskCounts['in-progress']} in progress • {taskCounts.done} done
-                        </p>
-                    </div>
 
                     <div className="flex gap-md" style={{ flexWrap: 'wrap' }}>
                         <div>
@@ -78,12 +101,16 @@ export default function TaskList({ tasks, onEdit, onDelete, onStatusChange }) {
 
             {sortedTasks.length === 0 ? (
                 <div className="card" style={{ textAlign: 'center', padding: '3rem' }}>
-                    <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>📋</div>
+                    <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>
+                        {searchQuery ? '🔍' : '📋'}
+                    </div>
                     <h3 style={{ marginBottom: '0.5rem' }}>No tasks found</h3>
                     <p className="text-muted">
-                        {filterStatus === 'all'
-                            ? 'Create your first task to get started!'
-                            : `No tasks with status "${filterStatus}"`}
+                        {searchQuery
+                            ? `No tasks matching "${searchQuery}"`
+                            : filterStatus === 'all'
+                                ? 'Create your first task to get started!'
+                                : `No tasks with status "${filterStatus}"`}
                     </p>
                 </div>
             ) : (
