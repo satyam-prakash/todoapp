@@ -5,8 +5,15 @@ const cors = require('cors');
 
 const app = express();
 
+// CORS configuration - allow all origins in production
+const corsOptions = {
+    origin: '*', // Allow all origins
+    credentials: true,
+    optionsSuccessStatus: 200
+};
+
 // Middleware
-app.use(cors());
+app.use(cors(corsOptions));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 

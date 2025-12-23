@@ -3,7 +3,8 @@ import TaskForm from './components/TaskForm';
 import TaskList from './components/TaskList';
 import './index.css';
 
-const API_URL = 'http://localhost:5000/api/tasks';
+// Use environment variable or fallback to relative path for production
+const API_URL = import.meta.env.VITE_API_URL || '/api/tasks';
 
 function App() {
   const [tasks, setTasks] = useState([]);

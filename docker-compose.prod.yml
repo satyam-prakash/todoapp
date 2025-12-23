@@ -3,16 +3,26 @@ version: '3.8'
 services:
   backend:
     image: ${DOCKER_USERNAME}/taskmanager-backend:latest
+    container_name: backend
     ports:
       - "5000:5000"
     env_file:
       - .env
     restart: always
+    networks:
+      - app-network
 
   frontend:
     image: ${DOCKER_USERNAME}/taskmanager-frontend:latest
+    container_name: frontend
     ports:
       - "80:80"
     restart: always
     depends_on:
       - backend
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
